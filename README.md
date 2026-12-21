@@ -1,357 +1,357 @@
 # GBRL-PRO
 
-## Visão geral
+> Um laboratório de Engenharia de Software disfarçado de e-commerce.
 
-O projeto GBRL-PRO é uma aplicação full-stack voltada para uma loja/portal de produtos relacionados a CNC, automação e componentes eletrônicos. A solução foi organizada em uma arquitetura baseada em microsserviços, com um frontend em Angular e um gateway para orquestrar as integrações entre os serviços de autenticação, catálogo, carrinho, pedidos e pagamentos.
+## Sobre o projeto
 
-O repositório reúne:
+O **GBRL-PRO** é um projeto pessoal de estudo e experimentação, cujo principal objetivo é aprimorar habilidades práticas de Engenharia de Software por meio do desenvolvimento de uma aplicação full-stack.
 
-- um frontend web moderno e responsivo;
-- um gateway em Node.js para roteamento e proxy;
-- vários microsserviços Spring Boot para domínios de negócio;
-- um banco PostgreSQL para persistência;
-- uma configuração Docker Compose para execução simplificada do ambiente.
+O projeto utiliza como domínio de negócio um e-commerce fictício de produtos relacionados a CNC, automação e componentes eletrônicos. Entretanto, o desenvolvimento de uma plataforma comercial não é seu objetivo principal: o sistema funciona como um cenário para explorar problemas, soluções, padrões arquiteturais e tecnologias utilizados no desenvolvimento de software em ambientes profissionais.
 
----
+A proposta é deliberadamente ambiciosa em relação ao problema que pretende resolver. É, essencialmente, um canhão para matar formigas — e isso é intencional.
 
-## 1. Objetivo do sistema
+A ideia é utilizar um domínio relativamente simples para experimentar soluções arquiteturais mais elaboradas, compreender seus benefícios e limitações e desenvolver a capacidade de tomar decisões técnicas fundamentadas.
 
-O sistema foi pensado para suportar fluxos típicos de e-commerce, incluindo:
+## Objetivos de aprendizado
 
-- navegação e visualização de produtos;
-- autenticação de usuários;
-- gerenciamento de carrinho;
-- fluxo de pagamento;
-- painel administrativo;
-- integração de APIs por meio de gateway.
+O projeto funciona como um ambiente de experimentação contínua, permitindo estudar e aplicar conceitos de diferentes áreas da Engenharia de Software.
 
----
+Entre os principais objetivos estão:
 
-## 2. Arquitetura da solução
+- **Arquitetura de Software:** explorar arquiteturas distribuídas, microsserviços, separação de responsabilidades, modularidade e organização de domínios.
+- **Design de Software:** aplicar princípios SOLID, Clean Code, Design Patterns e princípios de orientação a objetos.
+- **Integração entre serviços:** experimentar comunicação síncrona e assíncrona, mensageria, contratos de APIs e integração entre domínios.
+- **Persistência de dados:** estudar modelagem, isolamento de dados, transações e consistência em ambientes distribuídos.
+- **Resiliência e confiabilidade:** explorar estratégias de tratamento de falhas, recuperação, idempotência e consistência eventual.
+- **Qualidade de software:** desenvolver práticas de testes unitários, integração, testes de contrato e automação de qualidade.
+- **DevOps e infraestrutura:** trabalhar com containerização, orquestração, pipelines de CI/CD e infraestrutura como código.
+- **Segurança:** estudar autenticação, autorização, gerenciamento de credenciais e proteção de recursos.
 
-A arquitetura é composta por três camadas principais:
+Esses objetivos não representam funcionalidades já implementadas. São diretrizes que orientam a evolução técnica do projeto.
 
-1. Frontend
-   - Interface web construída com Angular.
-   - Responsável por renderizar páginas públicas e privadas.
+## Escopo funcional
 
-2. Gateway
-   - Serviço intermediário em Node.js/Express.
-   - Centraliza o roteamento das requisições para os microsserviços.
+Para proporcionar cenários de negócio que permitam experimentar os conceitos propostos, o sistema considera funcionalidades comuns de uma plataforma de e-commerce.
 
-3. Microsserviços
-   - Serviços independentes em Java/Spring Boot.
-   - Cada um concentra uma responsabilidade específica do domínio.
+### Jornada do cliente
 
-### Diagrama simplificado
+- Navegação pelo catálogo e visualização de produtos.
+- Cadastro, autenticação e gerenciamento de contas.
+- Gerenciamento de perfil e informações pessoais.
+- Carrinho de compras.
+- Criação e acompanhamento de pedidos.
+- Processamento de pagamentos.
+
+### Jornada administrativa
+
+- Dashboard administrativo.
+- Gerenciamento de produtos.
+- Gerenciamento de usuários.
+- Controle de estoque.
+- Gerenciamento de pedidos.
+
+O escopo funcional serve como referência para os experimentos de engenharia. Não existe a necessidade de implementar todas essas funcionalidades para considerar o projeto bem-sucedido.
+
+## Arquitetura de software
+
+A arquitetura é uma das principais áreas de experimentação do GBRL-PRO.
+
+A arquitetura em desenvolvimento separa as interfaces em três aplicações Angular, os gateways em duas aplicações Node.js e o backend em APIs, orquestradores e serviços Spring Boot. A existência desses projetos não significa que as integrações entre eles já estejam concluídas.
+
+A intenção é explorar os desafios envolvidos na construção e manutenção de sistemas distribuídos, especialmente no que diz respeito à autonomia dos serviços, comunicação, propriedade dos dados e consistência entre domínios.
+
+### Fluxo de execução pretendido
+
+O fluxo abaixo representa a arquitetura desejada, não o comportamento atualmente integrado. Visitantes, clientes e administradores usam o portal externo para as páginas públicas e para iniciar o login. Após a autenticação e identificação do perfil, o cliente segue para sua área e o administrador para uma aplicação administrativa própria. As APIs devem validar autorização no backend; controles de navegação no frontend não substituem essa validação.
 
 ```mermaid
 flowchart LR
-    U[Usuário] --> FE[Frontend Angular]
-    FE --> GW[Gateway Node.js]
-    GW --> AUTH[Auth Service]
-    GW --> PROD[Product Service]
-    GW --> CART[Cart Service]
-    GW --> ORD[Order Service]
-    GW --> PAY[Payment Service]
-    GW --> ADM[Admin Dashboard]
-    AUTH --> DB[(PostgreSQL)]
-    PROD --> DB
-    CART --> DB
-    ORD --> DB
-    PAY --> DB
+    VISITOR[Visitante] --> GWEXTERNAL
+    CLIENTE[Cliente] --> GWEXTERNAL
+    ADMIN[Administrador] --> GWEXTERNAL
+
+    subgraph PUBLIC["Experiência pública"]
+        FRONTEXTERNAL[frontend-external<br/>página inicial, login, produtos e catálogo]
+    end
+
+    subgraph CUSTOMER["Área autenticada do cliente"]
+        FRONTUSER[frontend-user<br/>perfil, dados pessoais, carrinho e pedidos próprios]
+    end
+
+    subgraph ADMINAREA["Área administrativa independente"]
+        FRONTADMIN[frontend-admin<br/>dashboard e gestão de produtos, usuários e pedidos]
+    end
+
+    GWEXTERNAL[gateway-external] -->|serve/proxy páginas públicas| FRONTEXTERNAL
+    FRONTEXTERNAL -->|chamadas públicas| GWEXTERNAL
+    GWEXTERNAL -->|login e autenticação| AUTH[auth-service]
+    GWEXTERNAL -->|catálogo público| PRODUCT[product-api]
+    AUTH -. resultado do login via gateway .-> GWEXTERNAL
+    GWEXTERNAL -. após login: perfil cliente .-> FRONTUSER
+    GWEXTERNAL -. após login: perfil administrador .-> FRONTADMIN
+
+    FRONTUSER -->|token/sessão do cliente| GWPRIVATE[gateway-private]
+    FRONTADMIN -->|token/sessão administrativa| GWPRIVATE
+
+    GWPRIVATE --> USERORCH[user-orch]
+    GWPRIVATE --> ADMINORCH[admin-orch]
+    USERORCH --> USER[user-api]
+    USERORCH --> ORDER[order-api]
+    USERORCH --> PRODUCT
+    USERORCH --> PAYMENT[payment-service]
+
+    ADMINORCH -->|gerenciar produtos| PRODUCT
+    ADMINORCH -->|gerenciar usuários| USER
+    ADMINORCH -->|gerenciar pedidos| ORDER
+
+    USER --> DBUSER[(Banco exclusivo do user-api<br/>objetivo)]
+    PRODUCT --> DBPRODUCT[(Banco exclusivo do product-api<br/>objetivo)]
+    ORDER --> DBORDER[(Banco exclusivo do order-api<br/>objetivo)]
 ```
 
----
+### Organização dos serviços
 
-## 3. Tecnologias utilizadas
+A divisão planejada de responsabilidades considera os seguintes componentes:
 
-| Camada | Tecnologia | Função |
+| Componente | Responsabilidade |
+|---|---|
+| `frontend-external` | Portal público: página inicial, login e navegação de produtos/catálogo. |
+| `frontend-user` | Área do cliente autenticado, incluindo informações e operações próprias. |
+| `frontend-admin` | Experiência administrativa independente, com dashboard e operações administrativas. |
+| `gateway-external` | Entrada pública para páginas e operações públicas, como catálogo e autenticação. |
+| `gateway-private` | Entrada pretendida para operações autenticadas de cliente e administrador. |
+| `auth-service` | Autenticação e emissão/validação da identidade da sessão (objetivo). |
+| `user-api` | Dados e operações do domínio de usuários. |
+| `product-api` | Catálogo e operações do domínio de produtos. |
+| `order-api` | Operações do domínio de pedidos. |
+| `user-orch` | Orquestração de casos de uso da jornada do cliente (objetivo). |
+| `admin-orch` | Orquestração de casos de uso administrativos (objetivo). |
+| `payment-service` | Operações do domínio de pagamentos. |
+| Carrinho e estoque | Funcionalidades previstas; não há módulos correspondentes no backend atual. |
+
+As aplicações frontend já existem como projetos separados, mas ainda não estão compostas como microfrontends por um shell compartilhado ou por Module Federation. A separação de pastas, por si só, não configura essa integração.
+
+### Princípios arquiteturais
+
+Alguns princípios orientam as decisões de arquitetura:
+
+- **Responsabilidade única:** cada componente deve possuir responsabilidades bem delimitadas.
+- **Separação de domínios:** cada serviço deve controlar as regras de negócio e os dados de sua responsabilidade.
+- **Autonomia dos serviços:** alterações internas em um serviço devem exigir o mínimo possível de mudanças nos demais.
+- **Baixo acoplamento:** integrações devem ocorrer por contratos bem definidos.
+- **Encapsulamento de dados:** cada API deve ser responsável por seus dados; uma API não deve acessar diretamente o banco de outra.
+- **Separação de responsabilidades entre camadas:** regras de negócio não devem ficar concentradas em gateways ou interfaces.
+- **Evolução incremental:** novas abstrações e padrões devem ser introduzidos quando houver justificativa técnica.
+
+### Padrões e conceitos em experimentação
+
+O projeto também pretende servir como ambiente para experimentar padrões arquiteturais e de integração, como:
+
+- **Saga Pattern:** coordenação de transações distribuídas e operações de compensação.
+- **Transactional Outbox:** publicação confiável de eventos associados a transações de negócio.
+- **Factory Pattern:** encapsulamento e centralização de regras de criação de objetos.
+- **API Gateway:** centralização de pontos de entrada e roteamento de requisições.
+- **Database per Service:** propriedade e isolamento dos dados por serviço.
+- **Event-Driven Architecture:** comunicação orientada a eventos entre componentes.
+- **CQRS:** separação dos modelos de leitura e escrita quando fizer sentido.
+
+A utilização desses padrões é uma possibilidade de evolução, não uma afirmação de que estejam implementados. Cada implementação deve ser precedida pela compreensão do problema que pretende resolver, considerando também a complexidade adicional introduzida.
+
+## Tecnologias
+
+Tecnologias e evidências observadas nos manifests do repositório:
+
+| Camada | Tecnologias | Finalidade |
 |---|---|---|
-| Frontend | Angular 20 + TypeScript | Construção da interface web e páginas SPA |
-| Frontend | RxJS | Programação reativa e fluxo de dados |
-| Frontend | Angular SSR | Renderização no lado do servidor |
-| Frontend | SCSS | Estilização dos componentes |
-| Gateway | Node.js + Express | API gateway e proxy de requisições |
-| Gateway | http-proxy-middleware | Encaminhamento de requisições para os microsserviços |
-| Backend | Java 17 | Linguagem principal dos microsserviços |
-| Backend | Spring Boot 3.x | Framework para criação dos serviços |
-| Backend | Spring Data JPA | Persistência com banco relacional |
-| Backend | Maven | Gerenciamento de build e dependências |
-| API Docs | Springdoc OpenAPI | Documentação Swagger/UI |
-| Banco de dados | PostgreSQL 15 | Armazenamento relacional |
-| Infraestrutura | Docker + Docker Compose | Execução do ambiente completo |
+| Frontend | Angular 20, TypeScript, RxJS e SCSS | Três aplicações Angular independentes. |
+| Renderização | Angular SSR | Configurado nos projetos Angular. |
+| Microfrontends | Nenhuma solução de composição/federação identificada | A integração entre as aplicações ainda precisa ser implementada. |
+| Gateway | Node.js, Express e `http-proxy-middleware` | Proxy e roteamento; as configurações atuais dos dois gateways ainda são cópias. |
+| Backend | Java 17, Spring Boot 3.5.x e Maven Wrapper | APIs, orquestradores e serviços Spring Boot. |
+| Persistência | Spring Data JPA | Dependência encontrada em `product-api` e `user-api`; configuração de conexão não identificada. |
+| Banco de dados | PostgreSQL 15 referenciado pelo Docker Compose existente | O Compose está desalinhado com o layout atual; não há configuração de conexão por API nos `application.properties`. |
+| Mensageria | Não identificada nos módulos backend atuais | RabbitMQ aparece apenas em referências de configuração antigas; não há serviço correspondente no Compose atual. |
+| Documentação | Springdoc OpenAPI | Dependência identificada em `product-api` e `user-api`. |
+| Build e testes | npm e Maven Wrapper | Scripts presentes nos projetos frontend e backend. |
+| Containers | Dockerfiles e Docker Compose | Há Dockerfiles por componente, mas o Compose da raiz ainda referencia a estrutura anterior. |
 
----
+A presença de uma dependência ou Dockerfile não significa que a funcionalidade esteja integrada ou pronta para execução ponta a ponta.
 
-## 4. Estrutura do repositório
+## Estrutura do repositório
 
 ```text
 GBRL-PRO/
-├── Frontend/                 # Aplicação Angular
-├── microservices/            # Microsserviços Spring Boot e gateway
-│   ├── authservice/
-│   ├── cartservice/
-│   ├── gateway/
-│   ├── inventoryservice/
-│   ├── orderservice/
-│   ├── paymentservice/
-│   ├── product-api/
-│   └── userservice/
-├── docker-compose.yml        # Orquestração dos containers
-├── .env                      # Variáveis de ambiente
-└── README.md                 # Documentação principal
+├── frontend/
+│   ├── frontend-admin/
+│   ├── frontend-external/
+│   └── frontend-user/
+├── gateway/
+│   ├── gateway-external/
+│   └── gateway-private/
+├── backend/
+│   ├── apis/
+│   │   ├── order-api/
+│   │   ├── product-api/
+│   │   └── user-api/
+│   ├── orch/
+│   │   ├── admin-orch/
+│   │   └── user-orch/
+│   └── services/
+│       ├── auth-service/
+│       └── payment-service/
+├── docker-compose.yml  # configuração antiga, ainda não alinhada
+├── .env
+└── README.md
 ```
 
-### Principais pastas
+Carrinho, estoque e dashboard administrativo ainda não possuem módulos próprios na árvore atual do backend; consulte a seção Estado atual e pendências antes de assumir que esses componentes estão disponíveis.
 
-- [Frontend](Frontend): aplicação web do cliente.
-- [microservices/gateway](microservices/gateway): API gateway para encaminhar requisições.
-- [microservices/product-api](microservices/product-api): microsserviço de produtos.
-- [microservices/authservice](microservices/authservice): autenticação e autorização.
-- [microservices/cartservice](microservices/cartservice): gestão de carrinho.
-- [microservices/orderservice](microservices/orderservice): fluxo de pedidos.
-- [microservices/paymentservice](microservices/paymentservice): processamento de pagamentos.
-- [microservices/admindashboard](microservices/admindashboard): painel administrativo.
+## Pré-requisitos
 
----
+Para trabalhar com os componentes do projeto, são necessárias as seguintes ferramentas:
 
-## 5. Pré-requisitos
+- Node.js e npm compatíveis com o projeto Angular.
+- Java 17.
+- Docker e Docker Compose, para experimentos de containerização.
+- Git.
 
-Antes de executar o projeto localmente, certifique-se de ter instalado:
+Os módulos Spring Boot possuem Maven Wrapper (`mvnw` e `mvnw.cmd`), dispensando a instalação global do Maven para executá-los individualmente.
 
-- Docker Desktop ou Docker Engine
-- Docker Compose
-- Node.js 20+ e npm
-- Java 17
-- Maven
-- Git
+## Execução local
 
-Também é importante ter portas livres para:
+Os comandos abaixo executam componentes isolados. Como as aplicações ainda não estão integradas de ponta a ponta, executá-las não inicia automaticamente toda a plataforma.
 
-- 4000 (frontend)
-- 30 (gateway)
-- 5432 (PostgreSQL)
-- 8080 a 8087 (microsserviços, conforme configuração)
+### Aplicações Angular
 
----
+Cada aplicação tem seu próprio `package.json` e `package-lock.json`. Para iniciar uma delas:
 
-## 6. Configuração inicial
-
-O repositório já contém um arquivo [.env](.env) com variáveis base para o ambiente local. Ele define credenciais de acesso ao PostgreSQL e ao RabbitMQ.
-
-Exemplo de configuração esperada:
-
-```env
-POSTGRES_USER=admin
-POSTGRES_PASSWORD=admin123
-POSTGRES_DB=appdb
-RABBITMQ_DEFAULT_USER=guest
-RABBITMQ_DEFAULT_PASS=guest
-```
-
-> Em ambientes com sistema de arquivos sensível a maiúsculas/minúsculas, verifique se os caminhos usados no Docker Compose correspondem exatamente aos nomes das pastas do repositório.
-
----
-
-## 7. Execução com Docker Compose (recomendado)
-
-A forma mais simples de rodar o ambiente completo é via Docker Compose.
-
-### Passo 1: subir os containers
-
-```bash
-docker compose up --build
-```
-
-### Passo 2: acessar a aplicação
-
-Após a inicialização, os principais pontos de acesso são:
-
-- Frontend: http://localhost:4000
-- Gateway: http://localhost:30
-- PostgreSQL: localhost:5432
-
-### Serviços incluídos no compose
-
-O arquivo [docker-compose.yml](docker-compose.yml) orquestra:
-
-- frontend
-- gateway
-- authservice
-- admindashboard
-- cartservice
-- inventoryservice
-- orderservice
-- paymentservice
-- userservice
-- postgres
-
-### Parar os containers
-
-```bash
-docker compose down
-```
-
-Para remover também os volumes de dados:
-
-```bash
-docker compose down -v
-```
-
----
-
-## 8. Execução local sem Docker
-
-### 8.1 Frontend
-
-```bash
-cd Frontend
+```powershell
+cd frontend\frontend-external
 npm install
 npm start
 ```
 
-O frontend ficará disponível em:
+O Angular CLI usa normalmente a porta `4200`. Para executar mais de uma aplicação ao mesmo tempo, escolha portas diferentes, por exemplo `npm start -- --port 4201` e `npm start -- --port 4202`.
 
-```text
-http://localhost:4200
-```
+Os mesmos comandos aplicam-se a `frontend-user` e `frontend-admin`. Os três projetos ainda têm rotas e telas scaffold muito semelhantes; a separação funcional pretendida não está concluída.
 
-### 8.2 Gateway
+### Gateways
 
-```bash
-cd microservices/gateway
+```powershell
+cd gateway\gateway-external
 npm install
 npm start
 ```
 
-O gateway ficará disponível em:
+`gateway-private` possui os mesmos comandos. Ambos escutam na porta `30` por padrão, então não podem ser iniciados simultaneamente sem alterar a configuração. Além disso, suas rotas ainda apontam para nomes de serviços e portas que não correspondem integralmente ao backend atual.
 
-```text
-http://localhost:30
+### Backend Spring Boot
+
+Para executar um módulo individualmente, use o Maven Wrapper presente em cada projeto. Exemplo:
+
+```powershell
+cd backend\apis\product-api
+.\mvnw.cmd spring-boot:run
 ```
 
-### 8.3 Microsserviços Spring Boot
+O comando pode ser aplicado aos demais módulos listados na estrutura do repositório. A inicialização isolada não garante que as dependências externas estejam configuradas ou que o fluxo completo funcione.
 
-Cada microsserviço pode ser iniciado individualmente com Maven:
+### Portas declaradas nas aplicações
 
-```bash
-cd microservices/authservice
-./mvnw spring-boot:run
-```
+| Serviço | Porta |
+|---|---:|
+| `admin-orch` | 8082 |
+| `user-orch` | 8082 |
+| `auth-service` | 8081 |
+| `order-api` | 8085 |
+| `payment-service` | 8086 |
+| `product-api` | 8087 |
+| `user-api` | 8088 |
+| `gateway-external` | 30 |
+| `gateway-private` | 30 |
 
-Exemplo para o microsserviço de produtos:
+Os dois orquestradores declaram a mesma porta, assim como os dois gateways. As portas `EXPOSE` de alguns Dockerfiles também diferem das portas `server.port`; a configuração de containers precisa ser alinhada antes de uma execução integrada.
 
-```bash
-cd microservices/product-api
-./mvnw spring-boot:run
-```
+## Testes e qualidade
 
-Os demais serviços seguem o mesmo padrão:
+A qualidade de software é parte importante dos objetivos do projeto.
 
-```bash
-cd microservices/cartservice && ./mvnw spring-boot:run
-cd microservices/orderservice && ./mvnw spring-boot:run
-cd microservices/paymentservice && ./mvnw spring-boot:run
-cd microservices/userservice && ./mvnw spring-boot:run
-cd microservices/admindashboard && ./mvnw spring-boot:run
-cd microservices/inventoryservice && ./mvnw spring-boot:run
-```
+A intenção é desenvolver uma estratégia de testes que permita validar componentes individualmente e também o comportamento das integrações.
 
----
+### Frontend
 
-## 9. Como o sistema funciona
+```powershell
+cd frontend\frontend-external
 
-### Fluxo principal
-
-1. O usuário acessa o frontend.
-2. O frontend navega por páginas públicas e privadas.
-3. As requisições passam pelo gateway.
-4. O gateway encaminha para o microsserviço correto.
-5. O serviço processa a regra de negócio e persiste os dados no PostgreSQL.
-6. A resposta retorna ao frontend para exibição.
-
-### Páginas principais do frontend
-
-O frontend implementa rotas para:
-
-- página inicial / catálogo;
-- página de produto;
-- login;
-- primeiro acesso;
-- dashboard privado;
-- carrinho;
-- pagamento.
-
----
-
-## 10. Testes
-
-### Testes do frontend
-
-O projeto Angular já contém testes unitários em vários componentes e páginas, com arquivos de spec.
-
-Para executar:
-
-```bash
-cd Frontend
 npm install
 npm run test -- --watch=false --browsers=ChromeHeadless
-```
-
-Também é possível validar o build:
-
-```bash
 npm run build
 ```
 
-### Testes dos microsserviços
+Repita no diretório de `frontend-user` ou `frontend-admin` para validar essas aplicações. Os testes headless dependem de um Chrome compatível instalado no ambiente.
 
-Cada serviço Spring Boot utiliza o módulo de testes do Spring Boot Starter Test.
+### Backend
 
-Para executar os testes de um serviço:
+Para executar os testes de uma API:
 
-```bash
-cd microservices/product-api
-./mvnw test
+```powershell
+cd backend\apis\product-api
+
+.\mvnw.cmd test
 ```
 
-O mesmo comando pode ser repetido para os demais microsserviços.
+O procedimento pode ser repetido nos outros módulos Spring Boot. A maior parte dos testes atuais é scaffold de inicialização do contexto, não uma validação de integração completa.
 
----
+Conforme a evolução do projeto, novas estratégias de validação poderão ser incorporadas, como testes de integração, testes de contrato e testes de ponta a ponta.
 
-## 11. Documentação de API
+## Documentação das APIs
 
-O microsserviço de produtos já está configurado com suporte a documentação OpenAPI/Swagger.
+`product-api` e `user-api` possuem dependência do Springdoc OpenAPI. Não foi identificada essa dependência nos demais módulos atuais.
 
-Ao executar o serviço, a interface do Swagger pode estar disponível em algo como:
+Com o serviço em execução, a interface Swagger pode ser consultada em:
 
-```text
-http://localhost:8087/swagger-ui/index.html
-```
+`http://localhost:<porta>/swagger-ui/index.html`
 
-As rotas do gateway são definidas em [microservices/gateway/routes](microservices/gateway/routes), facilitando o roteamento para os diversos serviços.
+A disponibilidade da interface depende da inicialização do serviço e de sua configuração. Não há configuração de datasource identificada nos `application.properties`; portanto, recursos que dependam de persistência podem não funcionar apenas com a inicialização local.
 
----
+## Estado atual e pendências
 
-## 12. Observações técnicas importantes
+O repositório está em transição para a arquitetura descrita acima. Os diretórios e projetos abaixo existem, mas a integração entre eles ainda não representa um sistema executável de ponta a ponta.
 
-- O frontend possui uma camada de serviço para produtos e, em sua implementação atual, faz uso de dados mockados em algumas telas, o que indica que a integração real com a API ainda pode estar em evolução.
-- A estrutura do projeto já está preparada para evolução para um ambiente mais próximo de produção, com separação de responsabilidades, containerização e uso de microsserviços.
-- Algumas configurações de porta e roteamento podem exigir ajustes conforme o ambiente local, principalmente em sistemas operacionais sensíveis a maiúsculas/minúsculas.
+- **Frontends:** existem três aplicações Angular 20 (`frontend-external`, `frontend-user` e `frontend-admin`). As três têm rotas/telas muito semelhantes: início, produto, login, primeiro acesso, dashboard, carrinho e pagamento. As jornadas ainda não estão diferenciadas de forma funcional; os serviços de produtos apontam para uma URL de exemplo (`https://api.exemplo.com/produtos`).
+- **Microfrontends:** não foi encontrada configuração de Module Federation, carregamento remoto ou shell compartilhado. No estado atual, são três aplicações independentes, não microfrontends compostos.
+- **Gateways:** `gateway-external` e `gateway-private` existem, mas seus arquivos de servidor e rotas são cópias. Ambos escutam na porta 30 e encaminham para nomes de serviços e portas herdados da estrutura anterior; não há distinção efetiva entre políticas públicas e privadas.
+- **Backend:** existem `product-api`, `user-api`, `order-api`, `user-orch`, `admin-orch`, `auth-service` e `payment-service`. Produtos e usuários possuem controllers e estruturas de persistência JPA; os demais módulos são majoritariamente scaffolds Spring Boot.
+- **Funcionalidades ausentes:** não existem atualmente módulos backend para carrinho, estoque ou dashboard administrativo. Algumas referências a esses componentes permanecem nos gateways e no Compose antigo.
+- **Autenticação e autorização:** a separação de frontends não constitui uma barreira de segurança. A autenticação, o encaminhamento por perfil e a autorização em cada API ainda precisam ser implementados e integrados.
+- **Persistência:** há dependências JPA e entidades em `product-api` e `user-api`, mas os `application.properties` atuais declaram apenas portas. Não foi identificada configuração de conexão com banco por API; portanto, o objetivo Database per Service ainda não está configurado.
+- **Integração backend:** `user-orch` e `admin-orch` declaram ambos a porta 8082. As portas `EXPOSE` dos Dockerfiles também divergem das portas de aplicação em alguns módulos.
+- **Docker Compose:** o arquivo da raiz ainda referencia diretórios e serviços da organização anterior, além de um PostgreSQL compartilhado. Seus caminhos não correspondem à árvore atual, então não deve ser tratado como orquestração funcional do projeto.
+- **Mensageria e padrões distribuídos:** não foram identificadas dependências de RabbitMQ ou integração de eventos nos módulos atuais. Saga, Transactional Outbox, CQRS e Factory permanecem possibilidades de experimentação.
+- **Testes e documentação de API:** há scripts de teste nos projetos Angular e testes Spring Boot nos módulos. Springdoc foi identificado em `product-api` e `user-api`; isso não comprova integração ponta a ponta ou cobertura dos fluxos de negócio.
 
----
+As próximas mudanças devem manter explícita a diferença entre componentes existentes, scaffolds e decisões ainda planejadas. A prioridade de implementação pode variar, mas deve incluir contratos e rotas coerentes, jornadas distintas, autenticação/autorização no backend, configurações de execução alinhadas e propriedade de dados por serviço.
 
-## 13. Boas práticas para desenvolvimento
+## Diretrizes de desenvolvimento
 
-- Mantenha os microsserviços com responsabilidades bem delimitadas.
-- Utilize o gateway como ponto único de entrada para o frontend.
-- Sempre teste os serviços antes de integrá-los com o frontend.
-- Prefira a execução via Docker Compose para ambientes de desenvolvimento e validação.
-- Mantenha as variáveis de ambiente fora do código-fonte.
+Algumas diretrizes devem orientar as decisões técnicas durante o desenvolvimento:
 
----
+- Priorizar clareza e manutenibilidade do código.
+- Evitar acoplamento desnecessário entre componentes.
+- Manter responsabilidades e regras de negócio nos domínios apropriados.
+- Documentar decisões arquiteturais relevantes e seus respectivos motivos.
+- Não introduzir padrões ou tecnologias apenas por sua popularidade.
+- Avaliar os benefícios e custos das soluções adotadas.
+- Manter testes compatíveis com a complexidade das funcionalidades.
+- Não versionar credenciais, tokens ou informações sensíveis.
+- Refatorar componentes quando novas descobertas justificarem mudanças estruturais.
 
-## 14. Resumo executivo
+## Filosofia do projeto
 
-O GBRL-PRO é um sistema moderno de e-commerce/portal de produtos com arquitetura de microsserviços, frontend Angular e gateway Node.js. Ele oferece uma base sólida para evoluir com autenticação, catálogo, carrinho, pedidos, pagamentos e administração, com foco em modularidade, manutenibilidade e facilidade de implantação via Docker.
+O GBRL-PRO não possui a pretensão de ser uma solução comercial ou de representar uma arquitetura ideal para todos os cenários.
+
+Seu propósito é proporcionar um ambiente no qual seja possível sair da teoria e experimentar, na prática, os desafios envolvidos na construção de software.
+
+A complexidade adicional é intencional: o domínio de negócio é apenas o meio utilizado para estudar problemas maiores.
+
+**O objetivo não é construir o e-commerce mais sofisticado possível, mas desenvolver a capacidade de projetar, implementar, testar, integrar e evoluir sistemas de software com qualidade.**
