@@ -1,7 +1,9 @@
-package com.userservice.userservice.adapters.input.handler;
+package com.user.api.adapters.input.handler;
 
-import com.userservice.userservice.application.domain.exceptions.InvalidCredentialsException;
-import com.userservice.userservice.application.domain.exceptions.ProductNotFoundException;
+import com.user.api.application.domain.exceptions.InvalidCredentialsException;
+import com.user.api.application.domain.exceptions.EmailAlreadyExistsException;
+import com.user.api.application.domain.exceptions.ProductNotFoundException;
+import com.user.api.application.domain.exceptions.UserNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -18,6 +20,16 @@ public class GlobalHandlerException {
 	@ExceptionHandler(ProductNotFoundException.class)
 	public ResponseEntity<ErrorResponse> handleUserNotFound(ProductNotFoundException ex, HttpServletRequest req) {
 		return buildResponse(ex.getMessage(), HttpStatus.NOT_FOUND, req.getRequestURI());
+	}
+
+	@ExceptionHandler(UserNotFoundException.class)
+	public ResponseEntity<ErrorResponse> handleUserNotFound(UserNotFoundException ex, HttpServletRequest req) {
+		return buildResponse(ex.getMessage(), HttpStatus.NOT_FOUND, req.getRequestURI());
+	}
+
+	@ExceptionHandler(EmailAlreadyExistsException.class)
+	public ResponseEntity<ErrorResponse> handleEmailAlreadyExists(EmailAlreadyExistsException ex, HttpServletRequest req) {
+		return buildResponse(ex.getMessage(), HttpStatus.CONFLICT, req.getRequestURI());
 	}
 
 	@ExceptionHandler(InvalidCredentialsException.class)

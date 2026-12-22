@@ -66,36 +66,39 @@ O fluxo abaixo representa a arquitetura desejada, não o comportamento atualment
 
 ```mermaid
 flowchart LR
-    VISITOR[Visitante] --> GWEXTERNAL
-    CLIENTE[Cliente] --> GWEXTERNAL
-    ADMIN[Administrador] --> GWEXTERNAL
+    CLIENTE[Cliente] --> FRONTEXTERNAL
+    ADMIN[Administrador] --> FRONTEXTERNAL
 
     subgraph PUBLIC["Experiência pública"]
-        FRONTEXTERNAL[frontend-external<br/>página inicial, login, produtos e catálogo]
+        FRONTEXTERNAL[frontend-external<br/>inicial, login, produtos e catálogo]
     end
 
     subgraph CUSTOMER["Área autenticada do cliente"]
-        FRONTUSER[frontend-user<br/>perfil, dados pessoais, carrinho e pedidos próprios]
+        FRONTUSER[frontend-user<br/>perfil, dados e pedidos próprios]
     end
 
     subgraph ADMINAREA["Área administrativa independente"]
-        FRONTADMIN[frontend-admin<br/>dashboard e gestão de produtos, usuários e pedidos]
+        FRONTADMIN[frontend-admin<br/>dashboard e gestão administrativa]
     end
 
-    GWEXTERNAL[gateway-external] -->|serve/proxy páginas públicas| FRONTEXTERNAL
-    FRONTEXTERNAL -->|chamadas públicas| GWEXTERNAL
-    GWEXTERNAL -->|login e autenticação| AUTH[auth-service]
-    GWEXTERNAL -->|catálogo público| PRODUCT[product-api]
-    AUTH -. resultado do login via gateway .-> GWEXTERNAL
-    GWEXTERNAL -. após login: perfil cliente .-> FRONTUSER
-    GWEXTERNAL -. após login: perfil administrador .-> FRONTADMIN
+    FRONTEXTERNAL -->|páginas e chamadas públicas| GWEXTERNAL[gateway-external<br/>rotas públicas]
+    GWEXTERNAL -->|catálogo e produtos| PRODUCT[product-api]
+    GWEXTERNAL -->|autenticação| AUTH[auth-service]
+    AUTH --> USER[user-api]
+    AUTH -. sessão e perfil autenticados .-> GWEXTERNAL
+    GWEXTERNAL -. resposta de login .-> FRONTEXTERNAL
 
-    FRONTUSER -->|token/sessão do cliente| GWPRIVATE[gateway-private]
-    FRONTADMIN -->|token/sessão administrativa| GWPRIVATE
+    FRONTEXTERNAL -->|login como cliente| FRONTUSER
+    FRONTEXTERNAL -->|login como administrador| FRONTADMIN
 
-    GWPRIVATE --> USERORCH[user-orch]
-    GWPRIVATE --> ADMINORCH[admin-orch]
-    USERORCH --> USER[user-api]
+    FRONTUSER -->|sessão do cliente| GWPRIVATE[gateway-private]
+    FRONTADMIN -->|sessão com perfil administrativo| GWPRIVATE
+
+    GWPRIVATE -->|credencial validada; autorização por recurso| USERORCH[user-orch]
+    GWPRIVATE -->|credencial validada; autorização administrativa| ADMINORCH[admin-orch]
+    GWPRIVATE -->|credencial validada; autorização no serviço| PRODUCT
+
+    USERORCH -->|somente dados do próprio usuário| USER
     USERORCH --> ORDER[order-api]
     USERORCH --> PRODUCT
     USERORCH --> PAYMENT[payment-service]
@@ -104,9 +107,9 @@ flowchart LR
     ADMINORCH -->|gerenciar usuários| USER
     ADMINORCH -->|gerenciar pedidos| ORDER
 
-    USER --> DBUSER[(Banco exclusivo do user-api<br/>objetivo)]
-    PRODUCT --> DBPRODUCT[(Banco exclusivo do product-api<br/>objetivo)]
-    ORDER --> DBORDER[(Banco exclusivo do order-api<br/>objetivo)]
+    USER --> DBUSER[(Banco do user-api)]
+    PRODUCT --> DBPRODUCT[(Banco do product-api)]
+    ORDER --> DBORDER[(Banco do order-api)]
 ```
 
 ### Organização dos serviços

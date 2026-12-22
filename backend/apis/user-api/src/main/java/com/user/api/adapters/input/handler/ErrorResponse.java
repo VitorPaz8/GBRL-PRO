@@ -1,4 +1,4 @@
-package com.userservice.userservice.adapters.input.handler;
+package com.user.api.adapters.input.handler;
 
 import java.time.OffsetDateTime;
 
