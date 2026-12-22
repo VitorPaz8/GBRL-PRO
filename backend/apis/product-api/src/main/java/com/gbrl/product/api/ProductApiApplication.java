@@ -1,13 +1,13 @@
-package com.gbrl.productservice;
+package com.gbrl.product.api;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
-public class ProductserviceApplication {
+public class ProductApiApplication {
 
 	public static void main(String[] args) {
-		SpringApplication.run(ProductserviceApplication.class, args);
+		SpringApplication.run(ProductApiApplication.class, args);
 	}
 
 }

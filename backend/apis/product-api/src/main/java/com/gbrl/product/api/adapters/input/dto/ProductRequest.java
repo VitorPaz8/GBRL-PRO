@@ -1,4 +1,4 @@
-package com.gbrl.productservice.adapters.input.dto;
+package com.gbrl.product.api.adapters.input.dto;
 
 import com.fasterxml.jackson.annotation.JsonAutoDetect;
 import com.fasterxml.jackson.annotation.JsonCreator;

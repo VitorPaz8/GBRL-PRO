@@ -1,4 +1,4 @@
-package com.gbrl.productservice.adapters.output.database.entity;
+package com.gbrl.product.api.adapters.output.database.entity;
 
 import jakarta.persistence.*;
 import lombok.Builder;

@@ -1,23 +1,27 @@
-package com.userservice.userservice.adapters.output.database.entity;
+package com.user.api.adapters.output.database.entity;
 
-import jakarta.persistence.*;
-import lombok.Builder;
+import com.user.api.application.domain.enums.UserStatus;
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.index.Indexed;
+import org.springframework.data.mongodb.core.mapping.Document;
 
-import java.time.YearMonth;
+import java.time.Instant;
 
 @Data
-@Builder
-@Entity
-@Table(name = "usages")
+@NoArgsConstructor
+@AllArgsConstructor
+@Document(collection = "usuarios")
 public class UserEntity {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-    @Column(name = "user_id", nullable = false)
-    private String userId;
-    @Column(name = "usage_month", nullable = false)
-    private YearMonth month;
-    @Column(name = "used_generations")
-    private int usedGenerations;
+    private String id;
+    private String nome;
+    @Indexed(unique = true)
+    private String email;
+    private UserStatus status;
+    private Instant criadoEm;
+    private Instant atualizadoEm;
+    private CartEntity carrinho = new CartEntity();
 }

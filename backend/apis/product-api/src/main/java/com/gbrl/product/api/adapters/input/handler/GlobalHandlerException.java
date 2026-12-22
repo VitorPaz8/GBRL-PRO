@@ -1,7 +1,7 @@
-package com.gbrl.productservice.adapters.input.handler;
+package com.gbrl.product.api.adapters.input.handler;
 
-import com.gbrl.productservice.application.domain.exceptions.InvalidCredentialsException;
-import com.gbrl.productservice.application.domain.exceptions.ProductNotFoundException;
+import com.gbrl.product.api.application.domain.exceptions.InvalidCredentialsException;
+import com.gbrl.product.api.application.domain.exceptions.ProductNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;

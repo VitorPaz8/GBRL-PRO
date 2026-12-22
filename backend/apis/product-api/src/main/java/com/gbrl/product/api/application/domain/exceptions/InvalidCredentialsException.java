@@ -1,4 +1,4 @@
-package com.gbrl.productservice.application.domain.exceptions;
+package com.gbrl.product.api.application.domain.exceptions;
 
 public class InvalidCredentialsException extends RuntimeException {
 }

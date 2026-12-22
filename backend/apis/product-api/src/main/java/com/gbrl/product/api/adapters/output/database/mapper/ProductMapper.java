@@ -1,7 +1,7 @@
-package com.gbrl.productservice.adapters.output.database.mapper;
+package com.gbrl.product.api.adapters.output.database.mapper;
 
-import com.gbrl.productservice.adapters.output.database.entity.ProductEntity;
-import com.gbrl.productservice.application.domain.model.Product;
+import com.gbrl.product.api.adapters.output.database.entity.ProductEntity;
+import com.gbrl.product.api.application.domain.model.Product;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.ReportingPolicy;

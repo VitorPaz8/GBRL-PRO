@@ -1,8 +1,8 @@
-package com.gbrl.productservice.application.services;
+package com.gbrl.product.api.application.services;
 
 
-import com.gbrl.productservice.adapters.input.dto.ProductRequest;
-import com.gbrl.productservice.adapters.input.dto.ProductResponse;
+import com.gbrl.product.api.adapters.input.dto.ProductRequest;
+import com.gbrl.product.api.adapters.input.dto.ProductResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;

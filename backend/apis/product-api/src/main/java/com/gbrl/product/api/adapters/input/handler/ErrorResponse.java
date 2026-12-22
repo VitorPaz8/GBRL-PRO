@@ -1,4 +1,4 @@
-package com.gbrl.productservice.adapters.input.handler;
+package com.gbrl.product.api.adapters.input.handler;
 
 import java.time.OffsetDateTime;
 

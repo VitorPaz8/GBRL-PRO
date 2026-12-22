@@ -1,4 +1,4 @@
-package com.gbrl.productservice.adapters.input.dto;
+package com.gbrl.product.api.adapters.input.dto;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;

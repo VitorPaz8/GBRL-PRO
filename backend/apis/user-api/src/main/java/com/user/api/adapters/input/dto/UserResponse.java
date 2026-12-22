@@ -1,7 +1,7 @@
 package com.user.api.adapters.input.dto;
 
 import com.user.api.application.domain.model.Cart;
-import com.user.api.application.domain.model.UserStatus;
+import com.user.api.application.domain.enums.UserStatus;
 
 import java.time.Instant;
 import java.util.UUID;

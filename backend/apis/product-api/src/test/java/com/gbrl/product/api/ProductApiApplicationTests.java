@@ -1,10 +1,10 @@
-package com.gbrl.productservice;
+package com.gbrl.product.api;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest
-class ProductserviceApplicationTests {
+class ProductApiApplicationTests {
 
 	@Test
 	void contextLoads() {

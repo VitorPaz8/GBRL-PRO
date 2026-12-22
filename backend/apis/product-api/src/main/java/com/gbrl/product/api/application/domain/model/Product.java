@@ -1,4 +1,4 @@
-package com.gbrl.productservice.application.domain.model;
+package com.gbrl.product.api.application.domain.model;
 
 public class Product {
 }

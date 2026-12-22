@@ -1,8 +1,8 @@
-package com.gbrl.productservice.adapters.input.controller;
+package com.gbrl.product.api.adapters.input.controller;
 
-import com.gbrl.productservice.adapters.input.dto.ProductRequest;
-import com.gbrl.productservice.adapters.input.dto.ProductResponse;
-import com.gbrl.productservice.application.services.ProductService;
+import com.gbrl.product.api.adapters.input.dto.ProductRequest;
+import com.gbrl.product.api.adapters.input.dto.ProductResponse;
+import com.gbrl.product.api.application.services.ProductService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

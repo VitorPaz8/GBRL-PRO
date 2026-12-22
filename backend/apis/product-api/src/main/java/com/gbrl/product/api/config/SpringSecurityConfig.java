@@ -1,4 +1,4 @@
-package com.gbrl.productservice.config;
+package com.gbrl.product.api.config;
 //
 //import org.springframework.context.annotation.Bean;
 //import org.springframework.context.annotation.Configuration;

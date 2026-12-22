@@ -1,6 +1,6 @@
-package com.gbrl.productservice.adapters.output.database.repository;
+package com.gbrl.product.api.adapters.output.database.repository;
 
-import com.gbrl.productservice.adapters.output.database.entity.ProductEntity;
+import com.gbrl.product.api.adapters.output.database.entity.ProductEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
