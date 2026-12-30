@@ -12,6 +12,7 @@ import java.time.Instant;
 public class CartItemEntity {
     private String produtoId;
     private int quantidade;
-    private Instant criadoEm;
+    private double sequencia;
+    private Instant adicionadoEm;
     private Instant atualizadoEm;
 }

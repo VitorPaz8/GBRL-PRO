@@ -23,5 +23,5 @@ public class UserEntity {
     private UserStatus status;
     private Instant criadoEm;
     private Instant atualizadoEm;
-    private CartEntity carrinho = new CartEntity();
+    private CartEntity carrinho;
 }

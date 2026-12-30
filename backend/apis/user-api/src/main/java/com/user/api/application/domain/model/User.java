@@ -3,6 +3,7 @@ package com.user.api.application.domain.model;
 import com.user.api.application.domain.enums.UserStatus;
 
 import java.time.Instant;
+import java.util.Locale;
 import java.util.UUID;
 
 public class User {
@@ -57,5 +58,8 @@ public class User {
 
     public Cart getCarrinho() {
         return carrinho;
+    }
+    public String getNormalizeEmail() {
+        return this.email.trim().toLowerCase(Locale.ROOT);
     }
 }

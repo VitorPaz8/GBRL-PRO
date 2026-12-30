@@ -1,10 +1,12 @@
-FROM maven:3.9.4-eclipse-temurin-17-alpine AS builder
+FROM maven:3.9-eclipse-temurin-17-alpine AS builder
 WORKDIR /app
-COPY . .
-RUN mvn clean package -DskipTests
+COPY pom.xml .
+RUN mvn -B -ntp dependency:go-offline
+COPY src ./src
+RUN mvn -B -ntp clean package -DskipTests
 
-FROM eclipse-temurin:17-jdk-alpine
+FROM gcr.io/distroless/java17-debian12:nonroot AS runtime
 WORKDIR /app
-COPY --from=builder /app/target/*.jar app.jar
-EXPOSE 8087
+COPY --from=builder --chown=nonroot:nonroot /app/target/*.jar app.jar
+EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "app.jar"]

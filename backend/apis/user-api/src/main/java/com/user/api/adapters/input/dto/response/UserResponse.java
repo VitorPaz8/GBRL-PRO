@@ -1,5 +1,6 @@
-package com.user.api.adapters.input.dto;
+package com.user.api.adapters.input.dto.response;
 
+import com.user.api.adapters.input.dto.CartDto;
 import com.user.api.application.domain.model.Cart;
 import com.user.api.application.domain.enums.UserStatus;
 
@@ -13,5 +14,5 @@ public record UserResponse(
         UserStatus status,
         Instant criadoEm,
         Instant atualizadoEm,
-        Cart carrinho) {
+        CartDto carrinho) {
 }
